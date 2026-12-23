@@ -2,21 +2,26 @@
 	import type { UiMeta } from './api.js';
 	import { chaosFrequencyLabel } from './labels.js';
 
-	export let meta: UiMeta | null;
-	// Opens the request log viewer
-	export let viewLog: () => void;
+	let {
+		meta,
+		viewLog,
+	}: {
+		meta: UiMeta | null;
+		// Opens the request log viewer
+		viewLog: () => void;
+	} = $props();
 
-	$: endpointCount = meta?.apiLinks?.length ?? 0;
-	$: maxLogged = meta?.maxLoggedRequests ?? 10;
-	$: loggingOn = meta?.logRequests === 'ON';
-	$: chaosOn = meta?.chaosStatus === 'ENABLED';
-	$: chaosLabel = meta && chaosOn ? chaosFrequencyLabel(meta) : '';
-	$: injected = meta?.chaosInjected ?? 0;
-	$: saved = meta?.dbPersist === 'ON';
-	$: prefix = meta?.urlPrefix ? `/${meta.urlPrefix}` : '';
+	const endpointCount = $derived(meta?.apiLinks?.length ?? 0);
+	const maxLogged = $derived(meta?.maxLoggedRequests ?? 10);
+	const loggingOn = $derived(meta?.logRequests === 'ON');
+	const chaosOn = $derived(meta?.chaosStatus === 'ENABLED');
+	const chaosLabel = $derived(meta && chaosOn ? chaosFrequencyLabel(meta) : '');
+	const injected = $derived(meta?.chaosInjected ?? 0);
+	const saved = $derived(meta?.dbPersist === 'ON');
+	const prefix = $derived(meta?.urlPrefix ? `/${meta.urlPrefix}` : '');
 
 	// The figures across the top; each leads to its page
-	$: tiles = [
+	const tiles = $derived([
 		{
 			id: 'endpoints',
 			href: '#/endpoints',
@@ -45,15 +50,15 @@
 			value: saved ? 'Saved' : 'In memory',
 			note: saved ? 'Kept on disk between starts' : 'Reset at every start',
 		},
-	];
+	]);
 
 	// What is on or off, with a word on how each is set
-	$: features = [
+	const features = $derived([
 		{ name: 'Chaos', on: chaosOn, detail: chaosLabel },
 		{ name: 'Request log', on: loggingOn, detail: `last ${maxLogged}` },
 		{ name: 'Database persistence', on: saved, detail: '' },
 		{ name: 'URL prefix', on: prefix !== '', detail: prefix },
-	];
+	]);
 </script>
 
 <div class="tiles">
@@ -105,7 +110,7 @@
 					class="fileLink"
 					cy-data="request_log_link"
 					title={`View the last ${maxLogged} logged requests`}
-					on:click={viewLog}
+					onclick={viewLog}
 				>
 					View request log
 				</button>
@@ -126,7 +131,7 @@
 						<span class="muted">{feature.name}</span>
 						<span class="kvValue">
 							{#if feature.detail}<span class="muted">{feature.detail}</span>{/if}
-							<span class="state" class:on={feature.on}>{feature.on ? 'On' : 'Off'}</span>
+							<span class={['state', { on: feature.on }]}>{feature.on ? 'On' : 'Off'}</span>
 						</span>
 					</div>
 				{/each}

@@ -1,9 +1,9 @@
 <script lang="ts">
 	import type { UiMeta } from './api.js';
 
-	export let meta: UiMeta | null;
+	let { meta }: { meta: UiMeta | null } = $props();
 
-	$: endpointCount = meta?.apiLinks?.length ?? 0;
+	const endpointCount = $derived(meta?.apiLinks?.length ?? 0);
 </script>
 
 <section class="card" cy-data="endpoints">

@@ -3,7 +3,7 @@
 
 	// Whether the server is logging requests now; the log file outlives a
 	// restart, so it can hold requests from a run that had logging on
-	export let loggingOn = false;
+	let { loggingOn = false }: { loggingOn?: boolean } = $props();
 
 	// What the dialog shows: the logged requests, one block each and one at a
 	// time with back/next. `note` follows the source in the header;
@@ -19,14 +19,14 @@
 
 	const loading: View = { source: 'Request log', texts: null };
 
-	let view: View = loading;
+	let view = $state<View>(loading);
 	let dialog: HTMLDialogElement;
 	// Block shown, and whether the dialog is asking to confirm a clear
-	let page = 0;
-	let confirmingClear = false;
+	let page = $state(0);
+	let confirmingClear = $state(false);
 
-	$: pages = view.texts?.length ?? 1;
-	$: pageable = !!view.clearable && !view.error;
+	const pages = $derived(view.texts?.length ?? 1);
+	const pageable = $derived(!!view.clearable && !view.error);
 
 	const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
@@ -89,7 +89,7 @@
 	}
 </script>
 
-<dialog class="viewer" cy-data="viewer" bind:this={dialog} on:click={onClick} on:keydown={onKey}>
+<dialog class="viewer" cy-data="viewer" bind:this={dialog} onclick={onClick} onkeydown={onKey}>
 	<div class="viewerBody">
 		<div class="viewerHeader">
 			<div>
@@ -112,12 +112,12 @@
 			<div class="viewerFooterGroup">
 				{#if confirmingClear}
 					<span>Clear all logged requests?</span>
-					<button class="fileLink danger" cy-data="viewer_clear_confirm" on:click={clear}>
+					<button class="fileLink danger" cy-data="viewer_clear_confirm" onclick={clear}>
 						Yes, clear
 					</button>
-					<button class="fileLink" on:click={() => (confirmingClear = false)}>Cancel</button>
+					<button class="fileLink" onclick={() => (confirmingClear = false)}>Cancel</button>
 				{:else if pageable}
-					<button class="fileLink" cy-data="viewer_clear" on:click={() => (confirmingClear = true)}>
+					<button class="fileLink" cy-data="viewer_clear" onclick={() => (confirmingClear = true)}>
 						Clear logs
 					</button>
 				{/if}
@@ -128,7 +128,7 @@
 						class="fileLink"
 						cy-data="viewer_back"
 						disabled={page === 0}
-						on:click={() => turnPage(-1)}
+						onclick={() => turnPage(-1)}
 					>
 						Back
 					</button>
@@ -137,12 +137,12 @@
 						class="fileLink"
 						cy-data="viewer_next"
 						disabled={page >= pages - 1}
-						on:click={() => turnPage(1)}
+						onclick={() => turnPage(1)}
 					>
 						Next
 					</button>
 				{/if}
-				<button class="fileLink" cy-data="viewer_close" on:click={() => dialog.close()}>
+				<button class="fileLink" cy-data="viewer_close" onclick={() => dialog.close()}>
 					Close
 				</button>
 			</div>

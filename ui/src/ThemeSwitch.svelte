@@ -6,7 +6,7 @@
 	// The server's theme (UI_THEME), once /ui-meta has answered. The server
 	// also names it on the page it serves; this covers the dashboard run on
 	// its own with `npm run ui-dev`.
-	export let serverTheme: Theme | undefined = undefined;
+	let { serverTheme = undefined }: { serverTheme?: Theme | undefined } = $props();
 
 	// Also read by the script in index.html, before the page is drawn
 	const THEME_KEY = 'omnimock-theme';
@@ -25,11 +25,12 @@
 	const pageTheme = (): Theme =>
 		document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
 
-	let picked = pickedTheme();
+	let picked = $state(pickedTheme());
 	// The theme in view: the one picked here, otherwise the server's
-	let theme: Theme;
-	$: theme = picked ?? serverTheme ?? pageTheme();
-	$: document.documentElement.dataset.theme = theme;
+	const theme: Theme = $derived(picked ?? serverTheme ?? pageTheme());
+	$effect(() => {
+		document.documentElement.dataset.theme = theme;
+	});
 
 	function switchTheme() {
 		picked = theme === 'dark' ? 'light' : 'dark';
@@ -47,7 +48,7 @@
 	aria-checked={theme === 'dark'}
 	cy-data="theme_switch"
 	title="Kept by this browser. The server's own theme is set with UI_THEME"
-	on:click={switchTheme}
+	onclick={switchTheme}
 >
 	<svg viewBox="0 0 24 24" aria-hidden="true">
 		<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />

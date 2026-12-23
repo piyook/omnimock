@@ -2,11 +2,16 @@
 	import type { UiMeta } from './api.js';
 	import ChaosCard from './ChaosCard.svelte';
 
-	export let meta: UiMeta | null;
-	// Opens the request log viewer
-	export let viewLog: () => void;
+	let {
+		meta,
+		viewLog,
+	}: {
+		meta: UiMeta | null;
+		// Opens the request log viewer
+		viewLog: () => void;
+	} = $props();
 
-	$: maxLogged = meta?.maxLoggedRequests ?? 10;
+	const maxLogged = $derived(meta?.maxLoggedRequests ?? 10);
 </script>
 
 <div class="columns">
@@ -56,7 +61,7 @@
 						class="fileLink"
 						cy-data="request_log_link"
 						title={`View the last ${maxLogged} logged requests`}
-						on:click={viewLog}
+						onclick={viewLog}
 					>
 						View request log
 					</button>
