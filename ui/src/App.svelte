@@ -33,7 +33,7 @@
 		return pages.find((item) => item.id === id)?.id ?? 'overview';
 	}
 
-	let route: Route = routeFromHash();
+	let route = $state<Route>(routeFromHash());
 
 	// A new page starts from its top
 	function showRoute() {
@@ -41,14 +41,14 @@
 		window.scrollTo(0, 0);
 	}
 
-	let meta: UiMeta | null = null;
-	let online: boolean | null = null;
-	let error: string | null = null;
+	let meta = $state<UiMeta | null>(null);
+	let online = $state<boolean | null>(null);
+	let error = $state<string | null>(null);
 	let timer: number | null = null;
 	let logViewer: LogViewer;
 
-	$: endpointCount = meta?.apiLinks?.length ?? 0;
-	$: status = online === null ? 'Checking…' : online ? 'Running' : 'Not Running';
+	const endpointCount = $derived(meta?.apiLinks?.length ?? 0);
+	const status = $derived(online === null ? 'Checking…' : online ? 'Running' : 'Not Running');
 
 	const viewLog = () => logViewer.open();
 
@@ -76,7 +76,7 @@
 	});
 </script>
 
-<svelte:window on:hashchange={showRoute} />
+<svelte:window onhashchange={showRoute} />
 
 <div class="shell">
 	<aside class="sidebar">
@@ -88,8 +88,7 @@
 		<nav class="nav" aria-label="Pages">
 			{#each pages as item (item.id)}
 				<a
-					class="navLink"
-					class:active={route === item.id}
+					class={['navLink', { active: route === item.id }]}
 					href={item.id === 'overview' ? '#/' : `#/${item.id}`}
 					aria-current={route === item.id ? 'page' : undefined}
 					cy-data="nav_{item.id}"
@@ -130,9 +129,7 @@
 						</span>
 					{/if}
 					<div
-						class="statusPill"
-						class:statusOnline={online}
-						class:statusOffline={!online}
+						class={['statusPill', { statusOnline: online, statusOffline: !online }]}
 						cy-data="server_status"
 					>
 						{status}
