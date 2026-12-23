@@ -2,7 +2,7 @@
 	import type { UiMeta } from './api.js';
 	import { chaosFrequencyLabel } from './labels.js';
 
-	export let meta: UiMeta | null;
+	let { meta }: { meta: UiMeta | null } = $props();
 </script>
 
 <section class="card" cy-data="chaos">
